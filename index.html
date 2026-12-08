@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumière Journal</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Google Fonts for luxurious aesthetic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Dancing+Script&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Parisienne&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500&family=Quicksand:wght@300..700&family=Sacramento&display=swap" rel="stylesheet">
+    <!-- Feather Icons for minimalistic icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Mobile Menu Button -->
+        <button id="btn-mobile-menu" class="mobile-menu-btn"><i data-feather="menu"></i></button>
+
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h1>Lumière</h1>
+                <span class="subtitle">Journal</span>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-view="home"><i data-feather="home"></i> Home</li>
+                <li data-view="notes"><i data-feather="edit-3"></i> Notes</li>
+                <li data-view="lists"><i data-feather="check-square"></i> Lists</li>
+                <li data-view="categories"><i data-feather="folder"></i> Categories</li>
+                <li data-view="recordings"><i data-feather="mic"></i> Recordings</li>
+                <li data-view="calendar"><i data-feather="calendar"></i> Calendar</li>
+                <li data-view="archive"><i data-feather="archive"></i> Archive</li>
+            </ul>
+            <div class="sidebar-footer">
+                <ul class="nav-links">
+                    <li data-view="settings"><i data-feather="settings"></i> Settings</li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content" id="main-content">
+            <!-- Dynamic Content Injected Here -->
+        </main>
+    </div>
+
+    <!-- View Templates -->
+    <template id="view-home">
+        <header class="view-header">
+            <div>
+                <h2 class="date-display" id="today-date">Today</h2>
+            </div>
+            <div class="header-actions">
+                <div class="search-bar">
+                    <i data-feather="search"></i>
+                    <input type="text" id="global-search-input" placeholder="Search entries...">
+                </div>
+                <button class="btn-primary" id="btn-quick-add"><i data-feather="plus"></i></button>
+            </div>
+        </header>
+        <div class="home-grid">
+            <section class="home-section calendar-preview">
+                <h3>Calendar Preview</h3>
+                <div class="placeholder-box">Mini Calendar will go here</div>
+            </section>
+            <section class="home-section recent-notes">
+                <h3>Recent Notes</h3>
+                <div class="placeholder-box" id="home-recent-notes">No recent notes</div>
+            </section>
+            <section class="home-section recent-lists">
+                <h3>Recent Lists</h3>
+                <div class="placeholder-box" id="home-recent-lists">No recent lists</div>
+            </section>
+            <section class="home-section recent-recordings">
+                <h3>Recent Recordings</h3>
+                <div class="placeholder-box" id="home-recent-recordings">No recent recordings</div>
+            </section>
+        </div>
+    </template>
+
+    <template id="view-notes">
+        <header class="view-header">
+            <div>
+                <h2 class="date-display">Notes</h2>
+            </div>
+            <div class="header-actions">
+                <button class="btn-primary" id="btn-new-note" title="New Note"><i data-feather="plus"></i></button>
+            </div>
+        </header>
+        <div class="notes-grid" id="notes-grid">
+            <!-- Notes cards injected here -->
+        </div>
+    </template>
+
+    <template id="view-note-editor">
+        <header class="view-header editor-view-header">
+            <div class="header-actions">
+                <button class="btn-secondary" id="btn-back-notes"><i data-feather="arrow-left"></i> <span>Back</span></button>
+            </div>
+            <div class="header-actions">
+                <button class="btn-secondary btn-icon-danger" id="btn-delete-note" title="Delete Note"><i data-feather="trash-2"></i></button>
+                <button class="btn-secondary" id="btn-save-note"><i data-feather="save"></i> <span>Save</span></button>
+            </div>
+        </header>
+        <div class="editor-container">
+            <div class="editor-title-row">
+                <input type="text" id="note-title-input" class="note-title-input" placeholder="Note Title...">
+                <div class="editor-title-actions">
+                    <div class="tool-popover-wrapper">
+                        <button type="button" class="tool-icon-btn tool-trigger-btn" id="btn-note-category" title="Category" aria-haspopup="true" aria-expanded="false">
+                            <i data-feather="tag"></i>
+                            <span class="tool-dot-badge" id="note-category-dot" style="display: none;"></span>
+                        </button>
+                        <div class="tool-popover" id="popover-note-category" role="dialog" aria-label="Note Category">
+                            <div class="tool-popover-header">Category</div>
+                            <div class="tool-popover-list" id="note-category-list"></div>
+                        </div>
+                    </div>
+
+                    <div class="tool-popover-wrapper">
+                        <button type="button" class="tool-icon-btn tool-trigger-btn" id="btn-note-title-style" title="Title Styling (Font & Color)" aria-haspopup="true" aria-expanded="false">
+                            <svg class="custom-tool-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 6h10"></path>
+                                <path d="M9 6v12"></path>
+                                <path d="M16 14l3-3 2 2-3 3h-2v-2z"></path>
+                            </svg>
+                            <span class="tool-color-bar" id="note-title-color-indicator"></span>
+                        </button>
+                        <div class="tool-popover tool-popover-wide" id="popover-note-title-style" role="dialog" aria-label="Title Styling">
+                            <div class="tool-popover-header">Title Style</div>
+                            <div class="tool-popover-section">
+                                <label class="tool-popover-label" for="note-title-color-picker">Color</label>
+                                <div class="color-controls-row">
+                                    <div class="color-swatches" id="note-title-swatches"></div>
+                                    <input type="color" id="note-title-color-picker" class="popover-color-input" value="#1f1f1f" title="Custom Title Color">
+                                    <button type="button" class="tool-reset-btn" id="btn-reset-title-color" title="Reset to Theme Default">Reset</button>
+                                </div>
+                            </div>
+                            <div class="tool-popover-section">
+                                <div class="tool-popover-label">Font</div>
+                                <div class="tool-popover-list tool-popover-scroll" id="note-title-font-list"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="editor-toolbar" role="toolbar" aria-label="Note Formatting and Customization">
+                <button type="button" class="tool-icon-btn" id="btn-format-bold" data-cmd="bold" title="Bold"><i data-feather="bold"></i></button>
+                <button type="button" class="tool-icon-btn" id="btn-format-italic" data-cmd="italic" title="Italic"><i data-feather="italic"></i></button>
+                <button type="button" class="tool-icon-btn" id="btn-format-underline" data-cmd="underline" title="Underline"><i data-feather="underline"></i></button>
+
+                <div class="toolbar-divider"></div>
+
+                <div class="tool-popover-wrapper">
+                    <button type="button" class="tool-icon-btn tool-trigger-btn" id="btn-note-text-color" title="Text Color" aria-haspopup="true" aria-expanded="false">
+                        <span class="tool-glyph-text">A</span>
+                        <span class="tool-color-bar" id="note-text-color-indicator"></span>
+                    </button>
+                    <div class="tool-popover" id="popover-note-text-color" role="dialog" aria-label="Text Color">
+                        <div class="tool-popover-header">Text Color</div>
+                        <div class="color-controls-row">
+                            <div class="color-swatches" id="note-text-swatches"></div>
+                            <input type="color" id="note-text-color-picker" class="popover-color-input" value="#1f1f1f" title="Custom Text Color">
+                            <button type="button" class="tool-reset-btn" id="btn-reset-text-color" title="Reset to Theme Default">Reset</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tool-popover-wrapper">
+                    <button type="button" class="tool-icon-btn tool-trigger-btn" id="btn-note-font" title="Font Family" aria-haspopup="true" aria-expanded="false">
+                        <span class="tool-glyph-font">Aa</span>
+                    </button>
+                    <div class="tool-popover" id="popover-note-font" role="dialog" aria-label="Font Family">
+                        <div class="tool-popover-header">Font Family</div>
+                        <div class="tool-popover-list tool-popover-scroll" id="note-font-list"></div>
+                    </div>
+                </div>
+
+                <div class="tool-popover-wrapper">
+                    <button type="button" class="tool-icon-btn tool-trigger-btn" id="btn-note-font-size" title="Font Size" aria-haspopup="true" aria-expanded="false">
+                        <svg class="custom-tool-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 7h8"></path>
+                            <path d="M8 7v11"></path>
+                            <path d="M14 12h6"></path>
+                            <path d="M17 12v6"></path>
+                        </svg>
+                    </button>
+                    <div class="tool-popover tool-popover-compact" id="popover-note-font-size" role="dialog" aria-label="Font Size">
+                        <div class="tool-popover-header">Font Size</div>
+                        <div class="tool-size-grid" id="note-font-size-list"></div>
+                    </div>
+                </div>
+
+                <div class="toolbar-divider"></div>
+
+                <button type="button" class="tool-icon-btn" title="Insert Image" id="btn-insert-image"><i data-feather="image"></i></button>
+                <input type="file" id="note-image-input" style="display:none;" accept="image/*">
+
+                <div class="tool-popover-wrapper">
+                    <button type="button" class="tool-icon-btn tool-trigger-btn" title="Stickers" id="btn-toggle-stickers" aria-haspopup="true" aria-expanded="false">
+                        <i data-feather="smile"></i>
+                    </button>
+                    <div class="tool-popover tool-popover-wide" id="popover-note-stickers" role="dialog" aria-label="Stickers">
+                        <div class="tool-popover-header">Stickers <span class="tool-popover-hint">Tap or drag</span></div>
+                        <div class="sticker-panel-grid" id="sticker-panel">
+                            <span class="sticker-emoji" draggable="true">🎀</span>
+                            <span class="sticker-emoji" draggable="true">☕</span>
+                            <span class="sticker-emoji" draggable="true">⭐</span>
+                            <span class="sticker-emoji" draggable="true">❤️</span>
+                            <span class="sticker-emoji" draggable="true">📖</span>
+                            <span class="sticker-emoji" draggable="true">🕰️</span>
+                            <span class="sticker-emoji" draggable="true">✒️</span>
+                            <span class="sticker-emoji" draggable="true">🌸</span>
+                            <button type="button" id="btn-upload-sticker" class="btn-secondary sticker-upload-btn" title="Upload Custom Sticker"><i data-feather="upload"></i></button>
+                            <input type="file" id="sticker-upload-input" style="display:none;" accept="image/*">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tool-popover-wrapper">
+                    <button type="button" class="tool-icon-btn tool-trigger-btn" id="btn-note-background" title="Background (Color, Image & Opacity)" aria-haspopup="true" aria-expanded="false">
+                        <i data-feather="layers"></i>
+                        <span class="tool-dot-badge" id="note-bg-dot" style="display: none;"></span>
+                    </button>
+                    <div class="tool-popover tool-popover-wide" id="popover-note-background" role="dialog" aria-label="Card Background">
+                        <div class="tool-popover-header">Background</div>
+                        <div class="tool-popover-section">
+                            <label class="tool-popover-label" for="note-bg-color-override">Card Color</label>
+                            <div class="color-controls-row">
+                                <div class="color-swatches" id="note-bg-swatches"></div>
+                                <input type="color" id="note-bg-color-override" class="popover-color-input" value="#fffdfc" title="Custom Card Color">
+                                <button type="button" class="tool-reset-btn" id="btn-reset-bg-color" title="Reset Card Color">Reset</button>
+                            </div>
+                        </div>
+                        <div class="tool-popover-section">
+                            <div class="tool-popover-label">Pattern / Image</div>
+                            <div class="tool-popover-list" id="note-bg-list"></div>
+                            <input type="file" id="note-bg-input" style="display:none;" accept="image/*">
+                        </div>
+                        <div class="tool-popover-section">
+                            <div class="opacity-label-row">
+                                <label class="tool-popover-label" for="note-bg-opacity">Background Opacity</label>
+                                <span id="note-bg-opacity-value" class="opacity-value">100%</span>
+                            </div>
+                            <input type="range" id="note-bg-opacity" class="popover-range-input" min="0" max="1" step="0.1" value="1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div contenteditable="true" id="note-content-input" class="note-content-input" placeholder="Start writing your luxurious thoughts..."></div>
+            
+            <div id="image-manipulation-toolbar" class="image-toolbar" style="display: none;">
+                <div class="image-toolbar-group" id="img-layout-group" aria-label="Text Wrapping and Alignment">
+                    <button type="button" id="img-tool-align-left" class="image-toolbar-btn" data-align="left" title="Wrap Left (Text flows right)">
+                        <svg class="custom-tool-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="4" width="8" height="8" rx="1"></rect>
+                            <line x1="14" y1="5" x2="21" y2="5"></line>
+                            <line x1="14" y1="9" x2="21" y2="9"></line>
+                            <line x1="3" y1="16" x2="21" y2="16"></line>
+                            <line x1="3" y1="20" x2="21" y2="20"></line>
+                        </svg>
+                    </button>
+                    <button type="button" id="img-tool-align-block" class="image-toolbar-btn" data-align="block" title="Block / Center (No text wrap)">
+                        <svg class="custom-tool-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="3" y1="4" x2="21" y2="4"></line>
+                            <rect x="6" y="8" width="12" height="8" rx="1"></rect>
+                            <line x1="3" y1="20" x2="21" y2="20"></line>
+                        </svg>
+                    </button>
+                    <button type="button" id="img-tool-align-right" class="image-toolbar-btn" data-align="right" title="Wrap Right (Text flows left)">
+                        <svg class="custom-tool-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="13" y="4" width="8" height="8" rx="1"></rect>
+                            <line x1="3" y1="5" x2="10" y2="5"></line>
+                            <line x1="3" y1="9" x2="10" y2="9"></line>
+                            <line x1="3" y1="16" x2="21" y2="16"></line>
+                            <line x1="3" y1="20" x2="21" y2="20"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div class="image-toolbar-group" id="img-move-group" aria-label="Reposition Image">
+                    <button type="button" id="img-tool-move-up" class="image-toolbar-btn" title="Move Image Up"><i data-feather="arrow-up"></i></button>
+                    <button type="button" id="img-tool-move-down" class="image-toolbar-btn" title="Move Image Down"><i data-feather="arrow-down"></i></button>
+                </div>
+                <div class="image-toolbar-group" aria-label="Image Scale">
+                    <button type="button" id="img-tool-smaller" class="image-toolbar-btn" title="Zoom Out (-10%)"><i data-feather="zoom-out"></i></button>
+                    <div class="image-input-wrap">
+                        <input type="number" id="img-scale-input" class="image-toolbar-input" min="10" max="300" step="5" inputmode="numeric" aria-label="Scale percentage" title="Scale (%)">
+                        <span class="image-input-unit">%</span>
+                    </div>
+                    <button type="button" id="img-tool-bigger" class="image-toolbar-btn" title="Zoom In (+10%)"><i data-feather="zoom-in"></i></button>
+                    <button type="button" id="img-tool-reset-scale" class="image-toolbar-reset" title="Reset Scale to 100%">100%</button>
+                </div>
+                <div class="image-toolbar-group" aria-label="Image Rotation">
+                    <button type="button" id="img-tool-rotate-left" class="image-toolbar-btn" title="Rotate Left (-15°)"><i data-feather="rotate-ccw"></i></button>
+                    <div class="image-input-wrap">
+                        <input type="number" id="img-rot-input" class="image-toolbar-input" min="-360" max="360" step="1" aria-label="Rotation degrees" title="Rotation (°)">
+                        <span class="image-input-unit">°</span>
+                    </div>
+                    <button type="button" id="img-tool-rotate-right" class="image-toolbar-btn" title="Rotate Right (+15°)"><i data-feather="rotate-cw"></i></button>
+                    <button type="button" id="img-tool-reset-rot" class="image-toolbar-reset" title="Reset Rotation to 0°">0°</button>
+                </div>
+                <button type="button" id="img-tool-delete" class="image-toolbar-btn image-toolbar-delete" title="Delete"><i data-feather="trash-2"></i></button>
+            </div>
+        </div>
+    </template>
+
+    <template id="view-lists">
+        <header class="view-header">
+            <div>
+                <h2 class="date-display">Lists</h2>
+            </div>
+            <div class="header-actions">
+                <button class="btn-primary" id="btn-new-list" title="New List"><i data-feather="plus"></i></button>
+            </div>
+        </header>
+        <div class="notes-grid" id="lists-grid">
+            <!-- Lists cards injected here -->
+        </div>
+    </template>
+
+    <template id="view-list-editor">
+        <header class="view-header">
+            <div class="header-actions">
+                <button class="btn-secondary" id="btn-back-lists"><i data-feather="arrow-left"></i> Back</button>
+            </div>
+            <div class="header-actions">
+                <button class="btn-secondary" id="btn-delete-list" style="color: #ff6b6b; border-color: #ff6b6b;" title="Delete List"><i data-feather="trash-2"></i></button>
+                <button class="btn-secondary" id="btn-save-list"><i data-feather="save"></i> Save</button>
+            </div>
+        </header>
+        <div class="editor-container" id="list-editor-container">
+            <div style="display: flex; align-items: center; gap: 8px; width: 100%; margin-bottom: 1rem;">
+                <input type="text" id="list-title-input" class="note-title-input" placeholder="List Title..." style="flex-grow: 1; margin-bottom: 0;">
+                <select id="list-category-select" class="bg-selector" style="max-width: 150px; margin-bottom: 0; height: 32px;">
+                    <option value="">No Category</option>
+                </select>
+            </div>
+            
+            <div class="editor-toolbar" style="margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;">
+                <select id="list-font-selector" class="bg-selector" title="Font">
+                    <option value="default">Default Font</option>
+                    <option value="'Arial', sans-serif">Arial</option>
+                    <option value="'Bubblegum Sans', cursive">Bubble Cursive</option>
+                    <option value="'Playfair Display', serif">Playfair Display</option>
+                    <option value="'Cormorant Garamond', serif">Cormorant Garamond</option>
+                    <option value="'Parisienne', cursive">Parisienne</option>
+                    <option value="'Poppins', sans-serif">Poppins</option>
+                    <option value="'Quicksand', sans-serif">Quicksand</option>
+                    <option value="'Sacramento', cursive">Sacramento</option>
+                    <option value="'Dancing Script', cursive">Dancing Script</option>
+                    <option value="'Libre Baskerville', serif">Libre Baskerville</option>
+                </select>
+                <div class="toolbar-divider"></div>
+                <div style="display: flex; align-items: center; gap: 4px;" title="Text Color">
+                    <i data-feather="type" style="width: 14px; height: 14px; color: var(--clr-rose-gold);"></i>
+                    <input type="color" id="list-text-color-override" style="width: 24px; height: 24px; border: 1px solid var(--clr-beige); border-radius: 4px; padding: 0; background: none; cursor: pointer;" value="#1f1f1f">
+                </div>
+                <div class="toolbar-divider"></div>
+                <div style="display: flex; align-items: center; gap: 4px;" title="Background Color">
+                    <i data-feather="layout" style="width: 14px; height: 14px; color: var(--clr-rose-gold);"></i>
+                    <input type="color" id="list-bg-color-override" style="width: 24px; height: 24px; border: 1px solid var(--clr-beige); border-radius: 4px; padding: 0; background: none; cursor: pointer;" value="#ffffff">
+                </div>
+            </div>
+
+            <div class="list-items-container" id="list-items-container">
+                <!-- List items injected here -->
+            </div>
+            <button class="btn-secondary" id="btn-add-list-item" style="margin-top: 1rem; align-self: flex-start;"><i data-feather="plus"></i> Add Item</button>
+        </div>
+    </template>
+
+    <template id="view-calendar">
+        <header class="view-header">
+            <div>
+                <h2 class="date-display" id="calendar-month-year">Month Year</h2>
+            </div>
+            <div class="header-actions">
+                <button class="btn-secondary" id="btn-prev-month"><i data-feather="chevron-left"></i></button>
+                <button class="btn-secondary" id="btn-next-month"><i data-feather="chevron-right"></i></button>
+            </div>
+        </header>
+        <div class="calendar-container">
+            <div class="calendar-header">
+                <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            <div class="calendar-grid" id="calendar-grid">
+                <!-- Days injected here -->
+            </div>
+        </div>
+    </template>
+
+    <template id="view-categories">
+        <header class="view-header">
+            <div>
+                <h2>Categories</h2>
+                <p class="subtitle">Organize your thoughts aesthetically.</p>
+            </div>
+        </header>
+        <div id="categories-content-container" style="display: flex; flex-direction: column; gap: 2rem;">
+            <!-- Category groups injected here -->
+        </div>
+    </template>
+
+    <template id="view-recordings">
+        <header class="view-header">
+            <div>
+                <h2 class="date-display">Voice Recordings</h2>
+            </div>
+            <div class="header-actions">
+                <button class="btn-primary" id="btn-record" style="background-color: var(--clr-rose-gold);" title="Start Recording"><i data-feather="mic"></i></button>
+            </div>
+        </header>
+        
+        <div class="recording-status" id="recording-status" style="display: none;">
+            <div class="pulsing-dot"></div> Recording in progress...
+            <button class="btn-secondary" id="btn-stop-recording" style="margin-left: 1rem;"><i data-feather="square"></i> Stop</button>
+        </div>
+
+        <div class="notes-grid" id="recordings-grid" style="margin-top: 2rem;">
+            <!-- Recordings injected here -->
+        </div>
+    </template>
+
+    <template id="view-search">
+        <header class="view-header">
+            <div>
+                <h2 class="date-display">Search Results</h2>
+            </div>
+        </header>
+        <div class="search-results-container" id="search-results-container">
+            <!-- Results injected here -->
+        </div>
+    </template>
+
+    <template id="view-settings">
+        <header class="view-header">
+            <div>
+                <h2 class="date-display">Settings</h2>
+            </div>
+        </header>
+        <div class="settings-container" style="background: var(--clr-ivory); padding: 2rem; border-radius: var(--radius-md); box-shadow: var(--shadow-soft);">
+            <div style="margin-bottom: 2rem;">
+                <h3>Appearance</h3>
+                <p style="color: #666; margin-bottom: 1rem;">Customize the overall look of Lumière Journal.</p>
+                <div style="display: flex; flex-direction: column; border-bottom: 1px solid var(--clr-beige); padding-bottom: 1rem;">
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <span>App Theme</span>
+                        <select id="setting-theme" class="bg-selector">
+                            <option value="default">Default (Old Money)</option>
+                            <option value="dark">Dark Mode</option>
+                            <option value="ocean">Ocean Night</option>
+                            <option value="midnight-gold">Midnight Gold</option>
+                            <option value="custom">Custom (Hex)</option>
+                        </select>
+                    </div>
+                    <div id="setting-custom-colors" style="display: none; margin-top: 1rem; flex-direction: column; gap: 0.5rem; background: rgba(0,0,0,0.03); padding: 1rem; border-radius: var(--radius-sm);">
+                        <div style="display: flex; justify-content: space-between;"><span>Main Background</span> <input type="color" id="color-bg-primary" value="#f6f1e8"></div>
+                        <div style="display: flex; justify-content: space-between;"><span>Card Background</span> <input type="color" id="color-card-bg" value="#fffdfc"></div>
+                        <div style="display: flex; justify-content: space-between;"><span>Text Color</span> <input type="color" id="color-text-primary" value="#1f1f1f"></div>
+                        <div style="display: flex; justify-content: space-between;"><span>Accent Color</span> <input type="color" id="color-accent" value="#d9b6b0"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 2rem;">
+                <h3>Categories</h3>
+                <p style="color: #666; margin-bottom: 1rem;">Manage custom categories and their tag colors.</p>
+                <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                    <input type="text" id="new-cat-name" placeholder="Category Name" class="note-title-input" style="font-size:1rem; padding: 0.5rem; border: 1px solid var(--clr-beige); border-radius: var(--radius-sm); flex-grow: 1; background: var(--clr-bone);">
+                    <input type="color" id="new-cat-color" value="#ff70a6" style="width: 40px; height: 40px; padding: 0; border: none; cursor: pointer; border-radius: 4px;">
+                    <button class="btn-primary" id="btn-add-cat" style="padding: 0 1rem; border-radius: var(--radius-sm);">Add</button>
+                </div>
+                <div id="categories-list" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    <!-- Categories injected here -->
+                </div>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <h3>Typography</h3>
+                <p style="color: #666; margin-bottom: 1rem;">Set the default font for your notes and lists.</p>
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <span>Default Global Font</span>
+                    <select id="setting-default-font" class="bg-selector">
+                        <option value="'Poppins', sans-serif">Poppins (Default)</option>
+                        <option value="'Arial', sans-serif">Arial</option>
+                        <option value="'Bubblegum Sans', cursive">Bubble Cursive</option>
+                        <option value="'Playfair Display', serif">Playfair Display</option>
+                        <option value="'Cormorant Garamond', serif">Cormorant Garamond</option>
+                        <option value="'Parisienne', cursive">Parisienne</option>
+                        <option value="'Quicksand', sans-serif">Quicksand</option>
+                        <option value="'Sacramento', cursive">Sacramento</option>
+                        <option value="'Dancing Script', cursive">Dancing Script</option>
+                        <option value="'Libre Baskerville', serif">Libre Baskerville</option>
+                    </select>
+                <div class="settings-group">
+                    <h3 style="font-family: 'Playfair Display', serif; border-bottom: 1px solid var(--clr-beige); padding-bottom: 0.5rem; margin-bottom: 1rem;">Account</h3>
+                    <p id="setting-account-status" style="margin-bottom: 1rem; color: #555;">Loading...</p>
+                    <button id="btn-settings-auth" class="btn-primary" style="display:flex; align-items:center; gap:8px;"><i data-feather="log-in"></i> Sign In</button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Auth View -->
+    <template id="view-auth">
+        <div class="auth-container">
+            <div class="auth-card">
+                <h1 style="font-family: 'Playfair Display', serif; font-size: 2.5rem; margin-bottom: 0.5rem;">Lumière</h1>
+                
+                <!-- Sign In Section -->
+                <div id="auth-signin-section">
+                    <p style="color: var(--clr-silver); margin-bottom: 2rem;">Sign in with your Account Name & Passcode.</p>
+                    <input type="text" id="auth-signin-name" placeholder="Account Name" class="auth-input">
+                    <div style="position: relative; width: 100%; margin-bottom: 1rem;">
+                        <input type="password" id="auth-signin-code" placeholder="Passcode" class="auth-input" style="margin-bottom: 0;">
+                        <button type="button" class="btn-toggle-password" data-target="auth-signin-code" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--clr-silver);" title="Show/Hide Passcode"><i data-feather="eye"></i></button>
+                    </div>
+                    <button id="btn-auth-signin" class="auth-btn">Sign In</button>
+                    <button id="btn-auth-forgot-passcode" class="btn-secondary" style="margin-top: 1rem; width: 100%; border: none; background: transparent; cursor: pointer; text-decoration: underline; color: var(--clr-black);">Forgot Passcode?</button>
+                    <button id="btn-auth-go-signup" class="btn-secondary" style="margin-top: 0.5rem; width: 100%; border: none; background: transparent; cursor: pointer; text-decoration: underline; color: var(--clr-black);">Create a new account</button>
+                </div>
+
+                <!-- Forgot Passcode Section -->
+                <div id="auth-forgot-section" style="display: none;">
+                    <p style="color: var(--clr-silver); margin-bottom: 2rem;">Recover your passcode using your security question.</p>
+                    <input type="text" id="auth-forgot-name" placeholder="Enter Account Name First" class="auth-input">
+                    <button id="btn-auth-get-question" class="auth-btn" style="margin-bottom: 1rem;">Get Security Question</button>
+                    
+                    <div id="auth-question-display" style="display: none; background: rgba(231, 217, 184, 0.2); border: 1px solid var(--clr-rose-gold); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1rem; color: var(--clr-black);">
+                        <strong style="display: block; margin-bottom: 0.5rem;">Your Security Question:</strong>
+                        <span id="auth-security-question-text" style="font-style: italic;"></span>
+                    </div>
+                    
+                    <button id="btn-auth-forgot-back" class="btn-secondary" style="margin-top: 1rem; width: 100%; border: none; background: transparent; cursor: pointer; text-decoration: underline; color: var(--clr-black);">Back to Sign In</button>
+                </div>
+
+                <!-- Sign Up / Create Account Section -->
+                <div id="auth-signup-section" style="display: none;">
+                    <p style="color: var(--clr-silver); margin-bottom: 2rem;">Create your profile and set a custom passcode.</p>
+                    <input type="text" id="auth-signup-name" placeholder="Account Name" class="auth-input">
+                    <div style="position: relative; width: 100%; margin-bottom: 1rem;">
+                        <input type="password" id="auth-signup-code" placeholder="Custom Passcode" class="auth-input" style="margin-bottom: 0;">
+                        <button type="button" class="btn-toggle-password" data-target="auth-signup-code" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--clr-silver);" title="Show/Hide Passcode"><i data-feather="eye"></i></button>
+                    </div>
+                    <input type="text" id="auth-signup-question" placeholder="Security Question (e.g., Favorite tea?)" class="auth-input" title="A question to help you remember your passcode if you forget it.">
+                    <button id="btn-auth-signup" class="auth-btn">Create & Enter</button>
+                    <button id="btn-auth-go-signin" class="btn-secondary" style="margin-top: 1rem; width: 100%; border: none; background: transparent; cursor: pointer; text-decoration: underline; color: var(--clr-black);">Back to Sign In</button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <script src="app.js"></script>
+</body>
+</html>
